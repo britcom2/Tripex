@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             unset($_SESSION['customer_id']);
             redirect('account.php');
         }
-        $channel = 'whatsapp';
+        $channel = ($_POST['channel'] ?? 'whatsapp') === 'email' ? 'email' : 'whatsapp';
         if ($channel === 'whatsapp' && !preg_match('/\d{7,}/', preg_replace('/\D/', '', setting('whatsapp')))) {
             $errors[] = 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.';
         }
@@ -143,12 +143,18 @@ include __DIR__ . '/includes/header.php';
           <form method="post" class="form enquiry-form" data-enquiry-form>
             <?= csrf_field() ?><input type="hidden" name="action" value="enquiry">
             <div class="enquiry-form-heading"><span class="enquiry-step">Quick enquiry</span><div><h3>What can we help with?</h3><p>Your enquiry will be saved, then prepared in WhatsApp.</p></div></div>
+            <fieldset class="enquiry-channels">
+              <legend>How should we respond?</legend>
+              <div class="enquiry-channel-options">
+                <label class="enquiry-channel-card enquiry-channel-whatsapp"><input type="radio" name="channel" value="whatsapp" data-enquiry-channel <?= ($_POST['channel'] ?? 'whatsapp') !== 'email' ? 'checked' : '' ?>><span class="enquiry-channel-icon" aria-hidden="true">W</span><span class="enquiry-channel-copy"><strong>WhatsApp</strong><small>Continue to WhatsApp</small></span><span class="enquiry-channel-check" aria-hidden="true"></span></label>
+                <label class="enquiry-channel-card"><input type="radio" name="channel" value="email" data-enquiry-channel <?= ($_POST['channel'] ?? '') === 'email' ? 'checked' : '' ?>><span class="enquiry-channel-icon" aria-hidden="true">@</span><span class="enquiry-channel-copy"><strong>Email</strong><small>We will reply by email</small></span><span class="enquiry-channel-check" aria-hidden="true"></span></label>
+              </div>
+            </fieldset>
             <div class="row enquiry-fields">
               <label>Subject <span class="optional-mark">Optional</span><input name="subject" maxlength="190" value="<?= e($_POST['subject'] ?? '') ?>" placeholder="What can we help with?"></label>
               <label data-phone-field>Phone / WhatsApp <span class="required-mark">*</span><input name="phone" autocomplete="tel" inputmode="tel" maxlength="40" required value="<?= e($_POST['phone'] ?? $customer['phone']) ?>" placeholder="+254 7XX XXX XXX" aria-describedby="enquiry-phone-help"><small class="field-help" id="enquiry-phone-help">Format: +254 7XX XXX XXX or +254 1XX XXX XXX.</small></label>
             </div>
             <label class="enquiry-message-field">Your message <span class="required-mark">*</span><textarea name="message" rows="5" maxlength="5000" required placeholder="Tell us what you have in mind..."><?= e($_POST['message'] ?? '') ?></textarea></label>
-            <input type="hidden" name="channel" value="whatsapp">
             <p class="enquiry-channel-note" aria-live="polite"><?= preg_match('/\d{7,}/', preg_replace('/\D/', '', setting('whatsapp'))) ? 'After saving your enquiry, we’ll open WhatsApp with your message ready. Tap Send there to complete it.' : 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.' ?></p>
             <div class="enquiry-submit-row"><button class="btn btn-primary enquiry-submit" type="submit" data-enquiry-submit><span>Continue to WhatsApp</span><span aria-hidden="true">&rarr;</span></button><span class="enquiry-submit-note"><span aria-hidden="true">&#128274;</span> Your details are only used to respond to you.</span></div>
           </form>

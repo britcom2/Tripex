@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (!$basket) {
             $errors[] = 'Add at least one product to your quote list.';
         } else {
-            $channel = 'whatsapp';
+            $channel = ($_POST['channel'] ?? 'whatsapp') === 'email' ? 'email' : 'whatsapp';
             $name = trim((string)($_POST['name'] ?? ''));
             $email = trim((string)($_POST['email'] ?? ''));
             $phone = trim((string)($_POST['phone'] ?? ''));
@@ -80,6 +80,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if ($channel === 'whatsapp' && !is_valid_kenya_phone($phone)) {
                 $errors[] = 'Enter a valid Kenyan mobile number in the format +254 7XX XXX XXX or +254 1XX XXX XXX.';
+            }
+            if ($channel === 'email' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = 'Enter a valid email address so we can reply.';
             }
             if (strlen($phone) > 40 || strlen($location) > 190 || strlen($notes) > 3000) {
                 $errors[] = 'Phone, location, or project notes exceed the allowed length.';
@@ -200,9 +203,17 @@ include __DIR__ . '/includes/header.php';
       <?php endif; ?>
 
       <div class="quote-section-heading quote-contact-heading"><span class="quote-step">02</span><div><h2>Tell us about your project</h2><p>Share a few details so our team can prepare a useful, tailored quote.</p></div></div>
+        <fieldset class="enquiry-channels">
+          <legend>How should we respond?</legend>
+          <div class="enquiry-channel-options">
+            <label class="enquiry-channel-card enquiry-channel-whatsapp"><input type="radio" name="channel" value="whatsapp" data-enquiry-channel <?= ($_POST['channel'] ?? 'whatsapp') !== 'email' ? 'checked' : '' ?>><span class="enquiry-channel-icon" aria-hidden="true">W</span><span class="enquiry-channel-copy"><strong>WhatsApp</strong><small>Continue to WhatsApp</small></span><span class="enquiry-channel-check" aria-hidden="true"></span></label>
+            <label class="enquiry-channel-card"><input type="radio" name="channel" value="email" data-enquiry-channel <?= ($_POST['channel'] ?? '') === 'email' ? 'checked' : '' ?>><span class="enquiry-channel-icon" aria-hidden="true">@</span><span class="enquiry-channel-copy"><strong>Email</strong><small>We will reply by email</small></span><span class="enquiry-channel-check" aria-hidden="true"></span></label>
+          </div>
+        </fieldset>
         <div class="row enquiry-fields">
           <label>Your name <span class="required-mark">*</span><input name="name" autocomplete="name" required maxlength="120" value="<?= e($_POST['name'] ?? '') ?>" placeholder="e.g. Alex"></label>
           <label data-phone-field>Phone / WhatsApp <span class="required-mark">*</span><input name="phone" autocomplete="tel" inputmode="tel" maxlength="40" required value="<?= e($_POST['phone'] ?? '') ?>" placeholder="+254 7XX XXX XXX" aria-describedby="enquiry-phone-help"><small class="field-help" id="enquiry-phone-help">Format: +254 7XX XXX XXX or +254 1XX XXX XXX.</small></label>
+          <label data-enquiry-email-field hidden>Email address <span class="required-mark">*</span><input type="email" name="email" autocomplete="email" maxlength="190" value="<?= e($_POST['email'] ?? '') ?>" placeholder="you@example.com"></label>
           <label>Project location <span class="optional-mark">Optional</span><input name="location" autocomplete="address-level2" maxlength="190" placeholder="Town or neighbourhood" value="<?= e($_POST['location'] ?? '') ?>"></label>
         </div>
         <div class="row">
@@ -212,7 +223,6 @@ include __DIR__ . '/includes/header.php';
         <label class="quote-install-option"><input type="checkbox" name="installation" value="1" <?= !empty($_POST['installation']) ? 'checked' : '' ?>><span>Please include professional installation</span></label>
         <label class="enquiry-message-field">Project notes <span class="optional-mark">Optional</span><textarea name="notes" rows="4" maxlength="3000" placeholder="Room dimensions, preferred materials, or anything else to know."><?= e($_POST['notes'] ?? '') ?></textarea></label>
         <p class="quote-privacy">Your details will only be used to respond to this project enquiry.</p>
-        <input type="hidden" name="channel" value="whatsapp">
         <p class="enquiry-channel-note" aria-live="polite"><?= $whatsappAvailable ? 'After saving your enquiry, we’ll open WhatsApp with your project details ready. Tap Send there to complete it.' : 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.' ?></p>
         <div class="enquiry-submit-row"><button class="btn btn-primary enquiry-submit" type="submit" name="action" value="request_quote" data-enquiry-submit <?= !$products ? 'disabled' : '' ?>><span>Continue to WhatsApp</span><span aria-hidden="true">&rarr;</span></button><span class="enquiry-submit-note"><span aria-hidden="true">&#128274;</span> Your details are only used to respond to this project enquiry.</span></div>
       </form>

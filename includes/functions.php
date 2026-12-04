@@ -584,18 +584,24 @@ function handle_enquiry(?int $productId = null): array
     }
     $name    = trim((string)($_POST['name'] ?? ''));
     $phone   = trim((string)($_POST['phone'] ?? ''));
+    $email   = trim((string)($_POST['email'] ?? ''));
     $subject = trim((string)($_POST['subject'] ?? ''));
     $message = trim((string)($_POST['message'] ?? ''));
-    $source  = 'whatsapp';
-    $email   = null;
+    $source  = ($_POST['channel'] ?? 'whatsapp') === 'email' ? 'website' : 'whatsapp';
 
     $normalizedPhone = normalize_kenya_phone($phone);
     $phoneIsValid = $normalizedPhone !== '';
-    if ($phone !== '' && !$phoneIsValid) {
+    if ($source === 'whatsapp' && $phone !== '' && !$phoneIsValid) {
         $errors[] = 'Enter a valid Kenyan mobile number in the format +254 7XX XXX XXX or +254 1XX XXX XXX.';
     }
     if ($source === 'whatsapp' && !$phoneIsValid) {
         $errors[] = 'Enter a valid phone or WhatsApp number including its country code.';
+    }
+    if ($source === 'website' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'Enter a valid email address so we can reply.';
+    }
+    if ($source === 'website' && strlen($email) > 190) {
+        $errors[] = 'The email address is too long.';
     }
     if ($phoneIsValid) {
         $phone = $normalizedPhone;
@@ -618,11 +624,11 @@ function handle_enquiry(?int $productId = null): array
 
     $to = setting('email');
     if ($to && filter_var($to, FILTER_VALIDATE_EMAIL)) {
-        $body = "New WhatsApp enquiry\n\nName: $name\n"
-            . ($email !== null ? "Email: $email\n" : '')
+        $body = "New " . ($source === 'website' ? 'website' : 'WhatsApp') . " enquiry\n\nName: $name\n"
+            . ($email !== '' ? "Email: $email\n" : '')
             . "Phone: $phone\nSubject: $subject\n\n$message\n";
         $headers = 'From: ' . $to . "\r\n"
-            . ($email !== null ? 'Reply-To: ' . str_replace(["\r", "\n"], '', $email) . "\r\n" : '')
+            . ($email !== '' ? 'Reply-To: ' . str_replace(["\r", "\n"], '', $email) . "\r\n" : '')
             . 'Content-Type: text/plain; charset=UTF-8';
         if (!function_exists('mail')) {
             error_log('Enquiry notification email was not sent: PHP mail() is unavailable.');

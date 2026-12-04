@@ -74,7 +74,9 @@ document.querySelectorAll('form[data-enquiry-form]').forEach((form) => {
 
     if (channelNote) {
       const note = isWhatsApp ? channelNote.dataset.whatsappNote : channelNote.dataset.emailNote;
-      if (note) channelNote.textContent = note;
+      channelNote.textContent = note || (isWhatsApp
+        ? 'After saving your enquiry, we’ll open WhatsApp with your message ready. Tap Send there to complete it.'
+        : 'Your enquiry will be saved and sent to our team. We will reply by email.');
     }
 
     channels.forEach((option) => {
@@ -85,6 +87,11 @@ document.querySelectorAll('form[data-enquiry-form]').forEach((form) => {
       submitLabel.textContent = isWhatsApp
         ? submitButton.dataset.whatsappLabel
         : submitButton.dataset.emailLabel;
+    } else if (submitButton) {
+      const visibleLabel = submitButton.querySelector('span:not([aria-hidden])');
+      if (visibleLabel) {
+        visibleLabel.textContent = isWhatsApp ? 'Continue to WhatsApp' : 'Send enquiry';
+      }
     }
   };
 

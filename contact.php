@@ -19,12 +19,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $errors[] = 'The selected product is no longer available.';
     }
   }
-  $channel = 'whatsapp';
+  $channel = ($_POST['channel'] ?? 'whatsapp') === 'email' ? 'email' : 'whatsapp';
   if ($channel === 'whatsapp' && !preg_match('/\d{7,}/', preg_replace('/\D/', '', setting('whatsapp')))) {
     $errors[] = 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.';
   }
   if ($channel === 'whatsapp' && !is_valid_kenya_phone((string)($_POST['phone'] ?? ''))) {
     $errors[] = 'Enter a valid Kenyan mobile number in the format +254 7XX XXX XXX or +254 1XX XXX XXX.';
+  }
+  if ($channel === 'email' && !filter_var(trim((string)($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL)) {
+    $errors[] = 'Enter a valid email address so we can reply.';
   }
   if ($product) {
     $_POST['subject'] = trim((string)($_POST['subject'] ?? '')) ?: 'Enquiry: ' . $product['name'];
@@ -61,13 +64,20 @@ $map = setting('map_embed');
         <?php if ($product): ?><input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>"><?php endif; ?>
         <div class="field-hp"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="enquiry-form-heading"><span class="enquiry-step">Quick enquiry</span><div><h2>Tell us a little about it</h2><p>Your enquiry will be saved, then prepared in WhatsApp.</p></div></div>
+        <fieldset class="enquiry-channels">
+          <legend>How should we respond?</legend>
+          <div class="enquiry-channel-options">
+            <label class="enquiry-channel-card enquiry-channel-whatsapp"><input type="radio" name="channel" value="whatsapp" data-enquiry-channel <?= ($_POST['channel'] ?? 'whatsapp') !== 'email' ? 'checked' : '' ?>><span class="enquiry-channel-icon" aria-hidden="true">W</span><span class="enquiry-channel-copy"><strong>WhatsApp</strong><small>Continue to WhatsApp</small></span><span class="enquiry-channel-check" aria-hidden="true"></span></label>
+            <label class="enquiry-channel-card"><input type="radio" name="channel" value="email" data-enquiry-channel <?= ($_POST['channel'] ?? '') === 'email' ? 'checked' : '' ?>><span class="enquiry-channel-icon" aria-hidden="true">@</span><span class="enquiry-channel-copy"><strong>Email</strong><small>We will reply by email</small></span><span class="enquiry-channel-check" aria-hidden="true"></span></label>
+          </div>
+        </fieldset>
         <div class="row enquiry-fields">
           <label>Your name <span class="required-mark">*</span><input name="name" autocomplete="name" maxlength="120" required value="<?= e($_POST['name'] ?? '') ?>" placeholder="e.g. Alex"></label>
           <label data-phone-field>Phone / WhatsApp <span class="required-mark">*</span><input name="phone" autocomplete="tel" inputmode="tel" maxlength="40" required value="<?= e($_POST['phone'] ?? '') ?>" placeholder="+254 7XX XXX XXX" aria-describedby="enquiry-phone-help"><small class="field-help" id="enquiry-phone-help">Format: +254 7XX XXX XXX or +254 1XX XXX XXX.</small></label>
+          <label data-enquiry-email-field hidden>Email address <span class="required-mark">*</span><input type="email" name="email" autocomplete="email" maxlength="190" value="<?= e($_POST['email'] ?? '') ?>" placeholder="you@example.com"></label>
           <label>Subject <span class="optional-mark">Optional</span><input name="subject" maxlength="190" value="<?= e($_POST['subject'] ?? ($product ? 'Enquiry: ' . $product['name'] : '')) ?>" placeholder="What can we help with?"></label>
         </div>
         <label class="enquiry-message-field">Your message <span class="required-mark">*</span><textarea name="message" rows="5" maxlength="5000" required placeholder="Tell us about the room, product or project you have in mind..."><?= e($_POST['message'] ?? '') ?></textarea></label>
-        <input type="hidden" name="channel" value="whatsapp">
         <p class="enquiry-channel-note" aria-live="polite"><?= $whatsappAvailable ? 'After saving your enquiry, we’ll open WhatsApp with your message ready. Tap Send there to complete it.' : 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.' ?></p>
         <div class="enquiry-submit-row">
           <button class="btn btn-primary enquiry-submit" type="submit" data-enquiry-submit><span>Continue to WhatsApp</span><span aria-hidden="true">&rarr;</span></button>
