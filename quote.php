@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors[] = 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.';
             }
             if ($channel === 'whatsapp' && !is_valid_kenya_phone($phone)) {
-                $errors[] = 'Please include a valid phone or WhatsApp number so we can reply.';
+                $errors[] = 'Enter a valid Kenyan mobile number in the format +254 7XX XXX XXX or +254 1XX XXX XXX.';
             }
             if (strlen($phone) > 40 || strlen($location) > 190 || strlen($notes) > 3000) {
                 $errors[] = 'Phone, location, or project notes exceed the allowed length.';
@@ -202,7 +202,7 @@ include __DIR__ . '/includes/header.php';
       <div class="quote-section-heading quote-contact-heading"><span class="quote-step">02</span><div><h2>Tell us about your project</h2><p>Share a few details so our team can prepare a useful, tailored quote.</p></div></div>
         <div class="row enquiry-fields">
           <label>Your name <span class="required-mark">*</span><input name="name" autocomplete="name" required maxlength="120" value="<?= e($_POST['name'] ?? '') ?>" placeholder="e.g. Alex"></label>
-          <label data-phone-field>Phone / WhatsApp <span class="required-mark">*</span><input name="phone" autocomplete="tel" maxlength="40" required value="<?= e($_POST['phone'] ?? '') ?>" placeholder="+254 7XX XXX XXX" aria-describedby="enquiry-phone-help"><small class="field-help" id="enquiry-phone-help">Format: +254 7XX XXX XXX.</small></label>
+          <label data-phone-field>Phone / WhatsApp <span class="required-mark">*</span><input name="phone" autocomplete="tel" inputmode="tel" maxlength="40" required value="<?= e($_POST['phone'] ?? '') ?>" placeholder="+254 7XX XXX XXX" aria-describedby="enquiry-phone-help"><small class="field-help" id="enquiry-phone-help">Format: +254 7XX XXX XXX or +254 1XX XXX XXX.</small></label>
           <label>Project location <span class="optional-mark">Optional</span><input name="location" autocomplete="address-level2" maxlength="190" placeholder="Town or neighbourhood" value="<?= e($_POST['location'] ?? '') ?>"></label>
         </div>
         <div class="row">

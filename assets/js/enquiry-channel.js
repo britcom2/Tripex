@@ -21,17 +21,24 @@ document.querySelectorAll('form[data-enquiry-form]').forEach((form) => {
     return /^[17]\d{8}$/.test(local) ? `+254${local}` : '';
   };
 
+  const formatKenyaPhoneDisplay = (value) => {
+    return value.replace(/^(\+254)([17]\d{2})(\d{3})(\d{3})$/, '$1 $2 $3 $4');
+  };
+
   const updatePhoneFormat = () => {
     if (!phoneInput) return;
     phoneInput.placeholder = `${defaultCountryCode} 7XX XXX XXX`;
     phoneInput.setAttribute('aria-describedby', 'enquiry-phone-help');
     if (phoneHelp) {
-      phoneHelp.textContent = 'Format: +254 7XX XXX XXX.';
+      phoneHelp.textContent = 'Format: +254 7XX XXX XXX or +254 1XX XXX XXX.';
     }
 
     const formatted = normalizeKenyaPhone(phoneInput.value);
-    if (formatted && formatted !== phoneInput.value) {
-      phoneInput.value = formatted;
+    if (formatted) {
+      const displayValue = formatKenyaPhoneDisplay(formatted);
+      if (displayValue !== phoneInput.value) {
+        phoneInput.value = displayValue;
+      }
     }
 
     if (!phoneInput.value.trim()) {
@@ -58,7 +65,7 @@ document.querySelectorAll('form[data-enquiry-form]').forEach((form) => {
       phoneInput.required = isWhatsApp;
       phoneInput.setCustomValidity(
         isWhatsApp && !isValidKenyaPhone
-          ? 'Enter a valid Kenya phone number in the format +254 7XX XXX XXX.'
+          ? 'Enter a valid Kenyan mobile number: +254 7XX XXX XXX or +254 1XX XXX XXX.'
           : ''
       );
       if (phoneRequired) phoneRequired.hidden = !isWhatsApp;

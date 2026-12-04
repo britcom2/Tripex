@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (strlen($phone) > 40) {
             $errors[] = 'Please enter a phone number of 40 characters or fewer.';
         } elseif ($phone !== '' && !is_valid_kenya_phone($phone)) {
-            $errors[] = 'Please enter a valid Kenya phone number in the format +254 7XX XXX XXX.';
+            $errors[] = 'Enter a valid Kenyan mobile number in the format +254 7XX XXX XXX or +254 1XX XXX XXX.';
         }
         if (strlen($password) < 8 || strlen($password) > 4096) {
             $errors[] = 'Your password must be at least 8 characters.';
@@ -95,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $enquiryPhone = trim((string)($_POST['phone'] ?? $customer['phone'] ?? ''));
         if ($channel === 'whatsapp' && !is_valid_kenya_phone($enquiryPhone)) {
-          $errors[] = 'Enter a valid phone or WhatsApp number so we can reply.';
+          $errors[] = 'Enter a valid Kenyan mobile number in the format +254 7XX XXX XXX or +254 1XX XXX XXX.';
         }
         if (!$errors) {
             $_POST['name'] = $customer['name'];
@@ -145,7 +145,7 @@ include __DIR__ . '/includes/header.php';
             <div class="enquiry-form-heading"><span class="enquiry-step">Quick enquiry</span><div><h3>What can we help with?</h3><p>Your enquiry will be saved, then prepared in WhatsApp.</p></div></div>
             <div class="row enquiry-fields">
               <label>Subject <span class="optional-mark">Optional</span><input name="subject" maxlength="190" value="<?= e($_POST['subject'] ?? '') ?>" placeholder="What can we help with?"></label>
-              <label data-phone-field>Phone / WhatsApp <span class="required-mark">*</span><input name="phone" autocomplete="tel" maxlength="40" required value="<?= e($_POST['phone'] ?? $customer['phone']) ?>" placeholder="+254 7XX XXX XXX" aria-describedby="enquiry-phone-help"><small class="field-help" id="enquiry-phone-help">Format: +254 7XX XXX XXX.</small></label>
+              <label data-phone-field>Phone / WhatsApp <span class="required-mark">*</span><input name="phone" autocomplete="tel" inputmode="tel" maxlength="40" required value="<?= e($_POST['phone'] ?? $customer['phone']) ?>" placeholder="+254 7XX XXX XXX" aria-describedby="enquiry-phone-help"><small class="field-help" id="enquiry-phone-help">Format: +254 7XX XXX XXX or +254 1XX XXX XXX.</small></label>
             </div>
             <label class="enquiry-message-field">Your message <span class="required-mark">*</span><textarea name="message" rows="5" maxlength="5000" required placeholder="Tell us what you have in mind..."><?= e($_POST['message'] ?? '') ?></textarea></label>
             <input type="hidden" name="channel" value="whatsapp">

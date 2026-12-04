@@ -592,7 +592,7 @@ function handle_enquiry(?int $productId = null): array
     $normalizedPhone = normalize_kenya_phone($phone);
     $phoneIsValid = $normalizedPhone !== '';
     if ($phone !== '' && !$phoneIsValid) {
-        $errors[] = 'Include a valid country calling code with your phone number, for example +254 7XX XXX XXX.';
+        $errors[] = 'Enter a valid Kenyan mobile number in the format +254 7XX XXX XXX or +254 1XX XXX XXX.';
     }
     if ($source === 'whatsapp' && !$phoneIsValid) {
         $errors[] = 'Enter a valid phone or WhatsApp number including its country code.';
