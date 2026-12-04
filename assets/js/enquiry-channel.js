@@ -89,7 +89,7 @@ document.querySelectorAll('form[data-enquiry-form]').forEach((form) => {
   };
 
   channels.forEach((channel) => channel.addEventListener('change', updateChannel));
-  phoneInput?.addEventListener('input', updatePhoneFormat);
+  phoneInput?.addEventListener('input', updateChannel);
   updateChannel();
 
   form.addEventListener('submit', () => {
