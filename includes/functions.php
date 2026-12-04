@@ -225,6 +225,30 @@ function whatsapp_link(string $phone, string $message = ''): string
     return 'https://wa.me/' . $number . ($message !== '' ? '?text=' . rawurlencode($message) : '');
 }
 
+function normalize_kenya_phone(string $phone): string
+{
+    $digits = preg_replace('/\D/', '', trim($phone)) ?? '';
+    if ($digits === '') {
+        return '';
+    }
+    if (substr($digits, 0, 3) === '254') {
+        $national = substr($digits, 3);
+    } elseif (substr($digits, 0, 1) === '0') {
+        $national = substr($digits, 1);
+    } else {
+        $national = $digits;
+    }
+    if (preg_match('/^[17]\d{8}$/', $national) !== 1) {
+        return '';
+    }
+    return '+254' . $national;
+}
+
+function is_valid_kenya_phone(string $phone): bool
+{
+    return normalize_kenya_phone($phone) !== '';
+}
+
 // ---------- Text helpers ----------
 function slugify(string $s): string
 {
@@ -565,13 +589,16 @@ function handle_enquiry(?int $productId = null): array
     $source  = 'whatsapp';
     $email   = null;
 
-    $normalizedPhone = preg_replace('/[\s().-]/', '', $phone);
-    $phoneIsValid = preg_match('/^\+[1-9]\d{6,14}$/', $normalizedPhone) === 1;
+    $normalizedPhone = normalize_kenya_phone($phone);
+    $phoneIsValid = $normalizedPhone !== '';
     if ($phone !== '' && !$phoneIsValid) {
         $errors[] = 'Include a valid country calling code with your phone number, for example +254 7XX XXX XXX.';
     }
     if ($source === 'whatsapp' && !$phoneIsValid) {
         $errors[] = 'Enter a valid phone or WhatsApp number including its country code.';
+    }
+    if ($phoneIsValid) {
+        $phone = $normalizedPhone;
     }
     if ($name === '' || strlen($name) > 120) {
         $errors[] = 'Please enter your name.';

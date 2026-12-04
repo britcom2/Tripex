@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($channel === 'whatsapp' && !$whatsappAvailable) {
                 $errors[] = 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.';
             }
-            if ($channel === 'whatsapp' && strlen(preg_replace('/\D/', '', $phone)) < 7) {
+            if ($channel === 'whatsapp' && !is_valid_kenya_phone($phone)) {
                 $errors[] = 'Please include a valid phone or WhatsApp number so we can reply.';
             }
             if (strlen($phone) > 40 || strlen($location) > 190 || strlen($notes) > 3000) {

@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if ($channel === 'whatsapp' && !preg_match('/\d{7,}/', preg_replace('/\D/', '', setting('whatsapp')))) {
     $errors[] = 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.';
   }
-  if ($channel === 'whatsapp' && strlen(preg_replace('/\D/', '', (string)($_POST['phone'] ?? ''))) < 7) {
+  if ($channel === 'whatsapp' && !is_valid_kenya_phone((string)($_POST['phone'] ?? ''))) {
     $errors[] = 'Please include a valid phone or WhatsApp number so we can reply.';
   }
   if ($product) {

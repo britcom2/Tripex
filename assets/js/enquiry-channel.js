@@ -15,8 +15,10 @@ document.querySelectorAll('form[data-enquiry-form]').forEach((form) => {
     if (!trimmed) return '';
     const digits = trimmed.replace(/\D/g, '');
     if (!digits) return '';
-    const local = digits.startsWith('254') ? digits.slice(3) : digits.replace(/^0+/, '');
-    return `+254${local}`;
+    const local = digits.startsWith('254')
+      ? digits.slice(3)
+      : (digits.startsWith('0') ? digits.slice(1) : digits);
+    return /^[17]\d{8}$/.test(local) ? `+254${local}` : '';
   };
 
   const updatePhoneFormat = () => {
@@ -52,7 +54,7 @@ document.querySelectorAll('form[data-enquiry-form]').forEach((form) => {
     if (phoneInput) {
       updatePhoneFormat();
       const number = normalizeKenyaPhone(phoneInput.value);
-      const isValidKenyaPhone = /^\+254\d{9,10}$/.test(number || '');
+      const isValidKenyaPhone = /^\+254[17]\d{8}$/.test(number || '');
       phoneInput.required = isWhatsApp;
       phoneInput.setCustomValidity(
         isWhatsApp && !isValidKenyaPhone

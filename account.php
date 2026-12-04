@@ -23,6 +23,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (strlen($phone) > 40) {
             $errors[] = 'Please enter a phone number of 40 characters or fewer.';
+        } elseif ($phone !== '' && !is_valid_kenya_phone($phone)) {
+            $errors[] = 'Please enter a valid Kenya phone number in the format +254 7XX XXX XXX.';
         }
         if (strlen($password) < 8 || strlen($password) > 4096) {
             $errors[] = 'Your password must be at least 8 characters.';
@@ -34,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'An account already exists for that email address.';
         }
         if (!$errors) {
+            $phone = normalize_kenya_phone($phone) ?: null;
             try {
                 q('INSERT INTO customers (name, email, phone, password_hash) VALUES (?, ?, ?, ?)', [
                     $name,
@@ -91,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.';
         }
         $enquiryPhone = trim((string)($_POST['phone'] ?? $customer['phone'] ?? ''));
-        if ($channel === 'whatsapp' && strlen(preg_replace('/\D/', '', $enquiryPhone)) < 7) {
+        if ($channel === 'whatsapp' && !is_valid_kenya_phone($enquiryPhone)) {
           $errors[] = 'Enter a valid phone or WhatsApp number so we can reply.';
         }
         if (!$errors) {
