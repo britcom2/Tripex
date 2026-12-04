@@ -597,7 +597,17 @@ function handle_enquiry(?int $productId = null): array
         $headers = 'From: ' . $to . "\r\n"
             . ($email !== null ? 'Reply-To: ' . str_replace(["\r", "\n"], '', $email) . "\r\n" : '')
             . 'Content-Type: text/plain; charset=UTF-8';
-        @mail($to, 'WhatsApp enquiry: ' . str_replace(["\r", "\n"], ' ', $subject ?: $name), $body, $headers);
+        if (!function_exists('mail')) {
+            error_log('Enquiry notification email was not sent: PHP mail() is unavailable.');
+        } else {
+            try {
+                if (!mail($to, 'WhatsApp enquiry: ' . str_replace(["\r", "\n"], ' ', $subject ?: $name), $body, $headers)) {
+                    error_log('Enquiry notification email could not be sent.');
+                }
+            } catch (Throwable $ex) {
+                error_log('Enquiry notification email failed: ' . $ex->getMessage());
+            }
+        }
     }
     return [true, []];
 }
