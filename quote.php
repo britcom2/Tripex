@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (!$basket) {
             $errors[] = 'Add at least one product to your quote list.';
         } else {
-            $channel = (($_POST['channel'] ?? '') === 'whatsapp') ? 'whatsapp' : 'website';
+            $channel = 'whatsapp';
             $name = trim((string)($_POST['name'] ?? ''));
             $email = trim((string)($_POST['email'] ?? ''));
             $phone = trim((string)($_POST['phone'] ?? ''));
@@ -75,11 +75,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($name === '' || strlen($name) > 120) {
                 $errors[] = 'Enter your name (up to 120 characters).';
             }
-            if ($channel === 'website' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 160)) {
-                $errors[] = 'Enter a valid email address.';
-            }
             if ($channel === 'whatsapp' && !$whatsappAvailable) {
-                $errors[] = 'WhatsApp enquiries are unavailable right now. Please send a website enquiry instead.';
+                $errors[] = 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.';
             }
             if ($channel === 'whatsapp' && strlen(preg_replace('/\D/', '', $phone)) < 7) {
                 $errors[] = 'Please include a valid phone or WhatsApp number so we can reply.';
@@ -205,8 +202,7 @@ include __DIR__ . '/includes/header.php';
       <div class="quote-section-heading quote-contact-heading"><span class="quote-step">02</span><div><h2>Tell us about your project</h2><p>Share a few details so our team can prepare a useful, tailored quote.</p></div></div>
         <div class="row enquiry-fields">
           <label>Your name <span class="required-mark">*</span><input name="name" autocomplete="name" required maxlength="120" value="<?= e($_POST['name'] ?? '') ?>" placeholder="e.g. Alex"></label>
-          <label data-enquiry-email-field <?= (($_POST['channel'] ?? '') === 'whatsapp') ? 'hidden' : '' ?>>Email address <span class="required-mark">*</span><input type="email" name="email" autocomplete="email" maxlength="160" value="<?= e($_POST['email'] ?? '') ?>" placeholder="you@example.com"></label>
-          <label data-phone-field>Phone / WhatsApp <span data-phone-required class="required-mark" <?= (($_POST['channel'] ?? '') !== 'whatsapp') ? 'hidden' : '' ?>>*</span><input name="phone" autocomplete="tel" maxlength="40" value="<?= e($_POST['phone'] ?? '') ?>" placeholder="+254 7XX XXX XXX" aria-describedby="enquiry-phone-help"><small class="field-help" id="enquiry-phone-help" data-phone-help <?= (($_POST['channel'] ?? '') !== 'whatsapp') ? 'hidden' : '' ?>>Format: +254 7XX XXX XXX.</small></label>
+          <label data-phone-field>Phone / WhatsApp <span class="required-mark">*</span><input name="phone" autocomplete="tel" maxlength="40" required value="<?= e($_POST['phone'] ?? '') ?>" placeholder="+254 7XX XXX XXX" aria-describedby="enquiry-phone-help"><small class="field-help" id="enquiry-phone-help">Format: +254 7XX XXX XXX.</small></label>
           <label>Project location <span class="optional-mark">Optional</span><input name="location" autocomplete="address-level2" maxlength="190" placeholder="Town or neighbourhood" value="<?= e($_POST['location'] ?? '') ?>"></label>
         </div>
         <div class="row">
@@ -216,23 +212,9 @@ include __DIR__ . '/includes/header.php';
         <label class="quote-install-option"><input type="checkbox" name="installation" value="1" <?= !empty($_POST['installation']) ? 'checked' : '' ?>><span>Please include professional installation</span></label>
         <label class="enquiry-message-field">Project notes <span class="optional-mark">Optional</span><textarea name="notes" rows="4" maxlength="3000" placeholder="Room dimensions, preferred materials, or anything else to know."><?= e($_POST['notes'] ?? '') ?></textarea></label>
         <p class="quote-privacy">Your details will only be used to respond to this project enquiry.</p>
-        <?php if ($whatsappAvailable): ?>
-          <fieldset class="enquiry-channels">
-            <legend>How would you like us to reply?</legend>
-            <div class="enquiry-channel-options">
-              <label class="enquiry-channel-card"><input type="radio" name="channel" value="website" data-enquiry-channel aria-describedby="enquiry-channel-note" <?= (($_POST['channel'] ?? '') !== 'whatsapp') ? 'checked' : '' ?>>
-              <span class="enquiry-channel-icon" aria-hidden="true">&#9993;</span>
-              <span class="enquiry-channel-copy"><strong>Email</strong><small>A personal reply to your inbox</small></span>
-              <span class="enquiry-channel-check" aria-hidden="true"></span></label>
-              <label class="enquiry-channel-card enquiry-channel-whatsapp"><input type="radio" name="channel" value="whatsapp" data-enquiry-channel aria-describedby="enquiry-channel-note" <?= (($_POST['channel'] ?? '') === 'whatsapp') ? 'checked' : '' ?>>
-              <span class="enquiry-channel-icon" aria-hidden="true">&#10148;</span>
-              <span class="enquiry-channel-copy"><strong>WhatsApp</strong><small>Continue the conversation there</small></span>
-              <span class="enquiry-channel-check" aria-hidden="true"></span></label>
-            </div>
-          </fieldset>
-        <?php else: ?><input type="hidden" name="channel" value="website"><?php endif; ?>
-        <p class="enquiry-channel-note" id="enquiry-channel-note" data-channel-note data-email-note="We’ll use your email address to reply to this enquiry." data-whatsapp-note="Add your WhatsApp number in the Kenya format (+254 7XX XXX XXX).">We’ll use your email address to reply to this enquiry.</p>
-        <div class="enquiry-submit-row"><button class="btn btn-primary enquiry-submit" type="submit" name="action" value="request_quote" data-enquiry-submit data-email-label="Send quote request" data-whatsapp-label="Continue to WhatsApp"><span data-submit-label><?= (($_POST['channel'] ?? '') === 'whatsapp') ? 'Continue to WhatsApp' : 'Send quote request' ?></span></button></div>
+        <input type="hidden" name="channel" value="whatsapp">
+        <p class="enquiry-channel-note" aria-live="polite"><?= $whatsappAvailable ? 'After saving your enquiry, we’ll open WhatsApp with your project details ready. Tap Send there to complete it.' : 'WhatsApp enquiries are unavailable right now. Please contact us by phone or email.' ?></p>
+        <div class="enquiry-submit-row"><button class="btn btn-primary enquiry-submit" type="submit" name="action" value="request_quote" data-enquiry-submit <?= !$products ? 'disabled' : '' ?>><span>Continue to WhatsApp</span><span aria-hidden="true">&rarr;</span></button><span class="enquiry-submit-note"><span aria-hidden="true">&#128274;</span> Your details are only used to respond to this project enquiry.</span></div>
       </form>
     </div>
     <aside class="quote-aside">

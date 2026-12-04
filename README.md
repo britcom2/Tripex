@@ -10,7 +10,7 @@ The project is built with PHP and MySQL, without a PHP framework or a frontend b
 - Product details: view descriptions, specifications, images, availability and pricing information.
 - Quote-based sales: products can display a price, an offer price, or “Request a quote” when a price is not listed.
 - Company information: public pages for the home page, about, services, gallery and contact details.
-- Enquiries and contact: customers can submit website enquiries or continue a conversation through WhatsApp.
+- Enquiries and contact: all storefront enquiries are saved in the admin panel, then open a prefilled WhatsApp chat to the configured business number; customers tap **Send** in WhatsApp to complete delivery.
 - Customer accounts: customers can register, sign in, submit enquiries and review their enquiry history.
 - Responsive experience: the storefront adapts to mobile screens and includes mobile-friendly product galleries and quick contact actions.
 
@@ -24,7 +24,7 @@ The `/admin/` area provides tools for managing the site:
 - Inventory: track stock quantities and alert thresholds, record stock adjustments with a reason, and review adjustment history.
 - Categories: organise products and control category images and display order.
 - Gallery: manage project photos and captions.
-- Enquiries: review incoming messages, identify their channel, and follow up by email or WhatsApp.
+- Enquiries: review all submitted messages, identify their channel, and follow up by email or WhatsApp.
 - Staff accounts: create and manage administrator accounts.
 - Site settings: update contact information, branding, homepage content, social links and map details. Facebook, Instagram, TikTok, YouTube, LinkedIn and X profile links are supported; up to three public TikTok video links can be embedded on the homepage.
 - Account and system tools: update an administrator’s credentials and check site readiness.
@@ -34,7 +34,7 @@ The `/admin/` area provides tools for managing the site:
 - Server-rendered PHP pages backed by MySQL.
 - No framework or frontend compilation step.
 - Product and gallery images are managed through the admin panel; responsive image variants are generated when supported by the server.
-- Enquiry notifications use PHP’s email functionality, while submitted enquiries are also retained in the admin panel.
+- Enquiry notifications use PHP’s email functionality, and all submitted enquiries are retained in the admin panel before the WhatsApp handoff.
 - Includes protections such as prepared database queries, CSRF tokens, password hashing, login rate limiting and image-upload validation.
 
 ## Main areas of the codebase

@@ -562,8 +562,8 @@ function handle_enquiry(?int $productId = null): array
     $phone   = trim((string)($_POST['phone'] ?? ''));
     $subject = trim((string)($_POST['subject'] ?? ''));
     $message = trim((string)($_POST['message'] ?? ''));
-    $source  = (($_POST['channel'] ?? '') === 'whatsapp') ? 'whatsapp' : 'website';
-    $email   = $source === 'whatsapp' ? null : trim((string)($_POST['email'] ?? ''));
+    $source  = 'whatsapp';
+    $email   = null;
 
     $normalizedPhone = preg_replace('/[\s().-]/', '', $phone);
     $phoneIsValid = preg_match('/^\+[1-9]\d{6,14}$/', $normalizedPhone) === 1;
@@ -575,9 +575,6 @@ function handle_enquiry(?int $productId = null): array
     }
     if ($name === '' || strlen($name) > 120) {
         $errors[] = 'Please enter your name.';
-    }
-    if ($source !== 'whatsapp' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 160)) {
-        $errors[] = 'Please enter a valid email address.';
     }
     if (strlen($message) < 5) {
         $errors[] = 'Please enter a message.';
@@ -594,13 +591,13 @@ function handle_enquiry(?int $productId = null): array
 
     $to = setting('email');
     if ($to && filter_var($to, FILTER_VALIDATE_EMAIL)) {
-        $body = "New website enquiry\n\nName: $name\n"
+        $body = "New WhatsApp enquiry\n\nName: $name\n"
             . ($email !== null ? "Email: $email\n" : '')
             . "Phone: $phone\nSubject: $subject\n\n$message\n";
         $headers = 'From: ' . $to . "\r\n"
             . ($email !== null ? 'Reply-To: ' . str_replace(["\r", "\n"], '', $email) . "\r\n" : '')
             . 'Content-Type: text/plain; charset=UTF-8';
-        @mail($to, 'Website enquiry: ' . str_replace(["\r", "\n"], ' ', $subject ?: $name), $body, $headers);
+        @mail($to, 'WhatsApp enquiry: ' . str_replace(["\r", "\n"], ' ', $subject ?: $name), $body, $headers);
     }
     return [true, []];
 }
